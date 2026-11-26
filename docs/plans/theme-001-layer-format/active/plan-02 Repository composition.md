@@ -18,7 +18,7 @@ Active. User requested multiple repositories and a `git-clone` operation with a 
 
 ## Work log
 
-- 2026-11-11: Started after user steering; verified current owner and clean checkout at `35f0928`. Previous manifest plan and local commits are preserved. Next: inspect repository assumptions and design an implementation.
+- 2026-11-11: Started after user steering; verified project ownership and a clean checkout. Next: inspect repository assumptions and design an implementation.
 
 ## Workers
 
@@ -65,7 +65,7 @@ Active. User requested multiple repositories and a `git-clone` operation with a 
 - /root/projection: active, projection recovery and script integration.
 - /root/workflow: active, DOT and Mermaid graph renderer.
 
-- 2026-11-11: User requested a JJ mode for layerctl. Investigate how JJ changes and merge-parent history should be represented, validate against the installed JJ, and implement the agreed mode. User chose support for both Git and JJ modes. Evaluate a colocated JJ workspace so each generated Git layer commit is visible as a JJ change, preserving merge parents. Use Deluge conversion as an integration target after layerctl is ready.
+- 2026-11-11: User requested a JJ mode for layerctl. Investigate how JJ changes and merge-parent history should be represented, validate against the installed JJ, and implement the agreed mode. User chose support for both Git and JJ modes. Evaluate a colocated JJ workspace so each generated Git layer commit is visible as a JJ change, preserving merge parents.
 
 - 2026-11-11: User selected both Git and JJ modes. Investigate `projection create --vcs git|jj` (Git default), preserve merge ancestry and layer descriptions, and validate actual JJ behavior without mutating existing repositories.
 
@@ -79,29 +79,29 @@ Active. User requested multiple repositories and a `git-clone` operation with a 
 
 - 2026-11-11: User confirmed layerctl is Git-centric for now and permits Git-native optimizations such as object sharing. Preserve isolated shallow boundaries and avoid optimizing away correctness.
 
-- 2026-11-11: User dropped JJ mode for now. Keep layerctl Git-only; still inspect the JJ-based Deluge fork and convert its resulting history and changes after the tool is ready.
+- 2026-11-11: User dropped JJ mode for now. Keep layerctl Git-only.
 
 - 2026-11-11: User questioned `internal/upstream/cargo_lock.go`. Remove the Codex-specific Cargo.lock policy from generic and legacy checks; test that checking a legacy projection does not require that file.
 
-- 2026-11-11: Git-only composition, merge parents, ref/commit/depth, enablement/dependencies, DOT/Mermaid graph, scripts, coauthors, conflict recovery, and legacy compatibility implemented in temporary copy. Full Go suite passed there after removing Codex Cargo lock policy. Next: integrate into checkout, inspect the diff, run full validation and CLI smoke before Deluge conversion.
+- 2026-11-11: Git-only composition, merge parents, ref/commit/depth, enablement/dependencies, DOT/Mermaid graph, scripts, coauthors, conflict recovery, and legacy compatibility implemented in temporary copy. Full Go suite passed there after removing Codex Cargo lock policy. Next: integrate the changes and verify them through the CLI.
 
 - 2026-11-11: User requested a reusable skill at `skills/layerctl/`; write it from verified CLI behavior, validate it, and test retrieval in an isolated scenario.
 
 - Independent review found that refreshing script-bearing manifests could discard operations and `layer add` could flatten merge ancestry. Preserve authored manifest operations for all composition refreshes and reject merge capture unless ancestry is explicitly represented; add regression tests before proceeding.
 
-- 2026-11-11: Integrated the reviewed Git-only composition implementation and skill. Full Go suite, gofmt, skill validator and plan doctor passed. Real CLI smoke verified two merge parents, both graph formats, disabled/dependency metadata, script environment and assets, coauthors, stdout isolation and cleanup. One upstream empty-symlink case skips on this filesystem. Next: checkpoint locally, then assess Deluge conversion; do not publish.
+- 2026-11-11: Integrated the reviewed Git-only composition implementation and skill. Full Go suite, gofmt, skill validator and plan doctor passed. Real CLI smoke verified two merge parents, both graph formats, disabled/dependency metadata, script environment and assets, coauthors, stdout isolation and cleanup. One upstream empty-symlink case skips on this filesystem.
 
 - 2026-11-11: User requested a walkthrough for authoring, managing, and updating layers within the skill. Add a practical, verified reference and link it from the skill.
 
-- User requested multiline TOML commit messages by default. Update generated manifests, user-facing examples, and the converted Deluge manifests while preserving exact decoded message bytes and support for existing strings. Test capture, migration, refresh, and edge cases. /root/model: active, independent read-only assessment of TOML encoding and review risks. Owner: implement and verify.
+- User requested multiline TOML commit messages by default. Update generated manifests and user-facing examples while preserving exact decoded message bytes and support for existing strings. Test capture, migration, refresh, and edge cases. /root/model: active, independent read-only assessment of TOML encoding and review risks. Owner: implement and verify.
 
-- User requested that the layer graph follow dependencies. Inspect renderer and actual Deluge metadata, then update the graph and README to reflect the agreed semantics. /root/projection: active, read-only review of graph behavior and dependency metadata.
+- User requested that the layer graph follow dependencies. Inspect the renderer and update the graph and README to reflect the agreed semantics. /root/projection: active, read-only review of graph behavior and dependency metadata.
 
-- User chose dependency-only graphs: render only explicit `depends-on` edges, and leave Deluge layers without declared dependencies separate. Numbered application order remains unchanged. Regenerate the README diagram from the updated CLI.
+- User chose dependency-only graphs: render only explicit `depends-on` edges, and leave layers without declared dependencies separate. Numbered application order remains unchanged. Regenerate the README diagram from the updated CLI.
 
-- User clarified that omitted dependencies default to the previous enabled layer, and then requested explicit dependencies in the Deluge manifests. Represent `depends-on = []` as an explicit independent layer; explicit lists override the default. Graph edges show effective dependencies only, while actual layer application remains numbered and sequential. Assess concrete Deluge relationships before declaring them. /root/model and /root/projection: active read-only analysis of distinct halves of the Deluge stack.
+- When dependencies are omitted, the graph shows a dependency on the preceding enabled layer. Represent `depends-on = []` as an explicit independent layer; explicit lists override the default. Graph edges show effective dependencies only, while actual layer application remains numbered and sequential.
 
-- Implemented multiline TOML commit messages for capture, migration and refresh, preserving exact bytes and existing single-line input. Graphs now show explicit prerequisites or the previous enabled layer when omitted; explicit empty lists survive capture and refresh. Full Go suite, formatting, skill validator and independent code review passed. All 34 proposed Deluge dependency closures replayed in isolated Git object stores; three representative closures and a full composition passed through the actual CLI. Every reconstructed tree and original message matched. The published Git/JJ metadata is linear; feature and patch-context analysis supplied additional dependency evidence.
+- Implemented multiline TOML commit messages for capture, migration and refresh, preserving exact bytes and existing single-line input. Graphs now show explicit prerequisites or the previous enabled layer when omitted; explicit empty lists survive capture and refresh. Full Go suite, formatting, skill validator and independent code review passed. Dependency closures replayed in isolated Git object stores. Representative closures and a full composition passed through the CLI, with matching reconstructed trees and original messages.
 
 - User requested clone preparation for case-only renames. Add a layer-relative `pre-checkout-patch` to `git-clone`, apply it to a temporary Git index before checkout, preserve source commit ancestry and transformed objects, and include the patch in refresh and recovery fingerprints. Validate on a case-insensitive filesystem.
 
@@ -109,6 +109,4 @@ Active. User requested multiple repositories and a `git-clone` operation with a 
 
 - 2026-11-13: User requested removal of backwards compatibility. /root: active; remove the old upstream.json projection and COMMIT_EDITMSG layer formats and migration command, retain current composition and recovery, update documentation, and verify the CLI and tests. Preserve unrelated checkout changes.
 
-- 2026-11-13: Removed the legacy projection and upstream engines, legacy layer loading and migration, and stale authoring guidance. Modern composition, clone hooks, capture, and recovery remain. Full Go suite passed in the temporary implementation; a CLI smoke test verified two source parents, the bare clone hook, capture, replay, and cleanup. The Deluge manifest graph loaded. Existing incomplete recovery records may require recreation because fingerprint serialization changed. The Go suite passed in the actual checkout; gofmt, git diff --check, and plan doctor also passed.
-
-- 2026-11-13 22:40:14 UTC: Local checkpoint `505a6e6d5bed8fb6d64f9c2525f0de48012a67e3` contains the implementation, tests, and initial plan updates. It is stored in the Mac checkout and has not been pushed; survival after host replacement is unverified.
+- 2026-11-13: Removed the legacy projection and upstream engines, legacy layer loading and migration, and stale authoring guidance. Modern composition, clone hooks, capture, and recovery remain. Full Go suite passed in the temporary implementation; a CLI smoke test verified two source parents, the bare clone hook, capture, replay, and cleanup. Existing incomplete recovery records may require recreation because fingerprint serialization changed. The Go suite passed in the actual checkout; gofmt, git diff --check, and plan doctor also passed.

@@ -2,7 +2,7 @@
 
 Goal: represent each layer with `layer.toml`, commit message, and ordered operations in a composed workspace.
 
-Status: composition and Deluge integration implemented; legacy format support removed locally. [Active plan](active/plan-02%20Repository%20composition.md). Previous manifest work is completed. [Plan](completed/plan-01%20Manifest%20operations.md) · [owners](../OWNERS.md).
+Status: repository composition is implemented and legacy formats have been removed. [Active plan](active/plan-02%20Repository%20composition.md). Previous manifest work is completed. [Plan](completed/plan-01%20Manifest%20operations.md) · [owners](../OWNERS.md).
 
 ## Workers
 
@@ -16,9 +16,7 @@ Status: composition and Deluge integration implemented; legacy format support re
 
 - /root/model: completed independent review of multiline message encoding.
 
-- /root/projection: completed graph and Deluge dependency review.
-
-- /root/model and /root/projection: completed dependency analysis across the Deluge stack.
+- /root/projection: completed graph and dependency review.
 
 - /root/model: completed clone preparation manifest, refresh and recovery metadata. /root/projection: completed clone preparation Git plumbing.
 
