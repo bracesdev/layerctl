@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/NonLogicalDev/util.layerctl/internal/cli"
-	"github.com/NonLogicalDev/util.layerctl/internal/operations"
+	"github.com/bracesdev/layerctl/internal/cli"
+	"github.com/bracesdev/layerctl/internal/operations"
 )
 
 func git(t *testing.T, dir string, args ...string) string {

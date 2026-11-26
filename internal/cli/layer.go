@@ -7,8 +7,8 @@ import (
 
 	"github.com/alecthomas/kong"
 
-	"github.com/NonLogicalDev/util.layerctl/internal/layer"
-	"github.com/NonLogicalDev/util.layerctl/internal/projection"
+	"github.com/bracesdev/layerctl/internal/layer"
+	"github.com/bracesdev/layerctl/internal/projection"
 )
 
 type layerCmd struct {

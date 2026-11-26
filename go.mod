@@ -1,5 +1,5 @@
 // Modified from abg-OAI/codex: module import path changed for this extraction.
-module github.com/NonLogicalDev/util.layerctl
+module github.com/bracesdev/layerctl
 
 go 1.26
 

@@ -6,9 +6,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/NonLogicalDev/util.layerctl/internal/definition"
-	"github.com/NonLogicalDev/util.layerctl/internal/gitrepo"
-	"github.com/NonLogicalDev/util.layerctl/internal/layercommit"
+	"github.com/bracesdev/layerctl/internal/definition"
+	"github.com/bracesdev/layerctl/internal/gitrepo"
+	"github.com/bracesdev/layerctl/internal/layercommit"
 )
 
 // Each patch is a real binary-safe Git diff between successive committed trees.

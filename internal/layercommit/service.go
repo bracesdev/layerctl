@@ -12,10 +12,10 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/NonLogicalDev/util.layerctl/internal/commitauthors"
-	"github.com/NonLogicalDev/util.layerctl/internal/definition"
-	"github.com/NonLogicalDev/util.layerctl/internal/gitrepo"
-	"github.com/NonLogicalDev/util.layerctl/internal/operations"
+	"github.com/bracesdev/layerctl/internal/commitauthors"
+	"github.com/bracesdev/layerctl/internal/definition"
+	"github.com/bracesdev/layerctl/internal/gitrepo"
+	"github.com/bracesdev/layerctl/internal/operations"
 )
 
 // Service captures, applies, and verifies generated layer commits.

@@ -6,7 +6,7 @@ import (
 
 	"github.com/alecthomas/kong"
 
-	"github.com/NonLogicalDev/util.layerctl/internal/graph"
+	"github.com/bracesdev/layerctl/internal/graph"
 )
 
 type graphCmd struct {

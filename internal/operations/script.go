@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/NonLogicalDev/util.layerctl/internal/definition"
+	"github.com/bracesdev/layerctl/internal/definition"
 )
 
 // RunScript executes the script directly with operation args; operationIndex is

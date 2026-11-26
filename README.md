@@ -4,10 +4,10 @@
 
 ## Install
 
-Download a prebuilt archive and checksums from [GitHub Releases](https://github.com/NonLogicalDev/util.layerctl/releases), or install the tagged version with Go 1.26 or newer:
+Download a prebuilt archive and checksums from [GitHub Releases](https://github.com/bracesdev/layerctl/releases). To install the tagged release, use Go 1.26 or newer:
 
 ```sh
-go install github.com/NonLogicalDev/util.layerctl/cmd/layerctl@v0.2.0
+go install github.com/bracesdev/layerctl/cmd/layerctl@v0.3.0
 ```
 
 Git is required at runtime.
@@ -28,16 +28,16 @@ Run the installed `layerctl` from a project directory containing `layers/`, or a
 With Nix flakes enabled, run the published release without cloning this repository:
 
 ```sh
-nix run github:NonLogicalDev/util.layerctl/v0.2.0 -- --version
+nix run github:bracesdev/layerctl/v0.3.0 -- --version
 ```
 
 Run layerctl commands from the project directory containing your layer definitions. For example:
 
 ```sh
-nix run github:NonLogicalDev/util.layerctl/v0.2.0 -- graph --format mermaid
+nix run github:bracesdev/layerctl/v0.3.0 -- graph --format mermaid
 ```
 
-The `v0.2.0` ref pins the release.
+The `v0.3.0` ref pins the release.
 Omit it to run the default branch.
 From a layerctl checkout, use `nix run . -- --version` or `nix build`
 to build the package locally.

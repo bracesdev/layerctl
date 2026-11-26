@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/NonLogicalDev/util.layerctl/internal/definition"
-	"github.com/NonLogicalDev/util.layerctl/internal/gitrepo"
+	"github.com/bracesdev/layerctl/internal/definition"
+	"github.com/bracesdev/layerctl/internal/gitrepo"
 )
 
 // OverlayCollisionError requires an operator to reconcile newly inherited

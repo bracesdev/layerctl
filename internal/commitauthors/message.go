@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"regexp"
 
-	"github.com/NonLogicalDev/util.layerctl/internal/definition"
+	"github.com/bracesdev/layerctl/internal/definition"
 )
 
 var trailerLine = regexp.MustCompile(`^[A-Za-z0-9-]+:[\t ]*.*$`)

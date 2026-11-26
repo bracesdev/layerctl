@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/NonLogicalDev/util.layerctl/internal/definition"
-	"github.com/NonLogicalDev/util.layerctl/internal/projection"
+	"github.com/bracesdev/layerctl/internal/definition"
+	"github.com/bracesdev/layerctl/internal/projection"
 )
 
 func TestCompositionPreCheckoutScriptFailureWithConflictsIsUncertain(t *testing.T) {

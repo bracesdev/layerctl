@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/NonLogicalDev/util.layerctl/internal/definition"
+	"github.com/bracesdev/layerctl/internal/definition"
 )
 
 func TestManifestLoadsOperationsInOrderAndPreservesMessage(t *testing.T) {

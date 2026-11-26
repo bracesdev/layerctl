@@ -12,10 +12,10 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/NonLogicalDev/util.layerctl/internal/definition"
-	"github.com/NonLogicalDev/util.layerctl/internal/gitrepo"
-	"github.com/NonLogicalDev/util.layerctl/internal/layercommit"
-	"github.com/NonLogicalDev/util.layerctl/internal/operations"
+	"github.com/bracesdev/layerctl/internal/definition"
+	"github.com/bracesdev/layerctl/internal/gitrepo"
+	"github.com/bracesdev/layerctl/internal/layercommit"
+	"github.com/bracesdev/layerctl/internal/operations"
 )
 
 // CompositionConflictError identifies a recoverable operation conflict. The

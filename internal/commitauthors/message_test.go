@@ -4,8 +4,8 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/NonLogicalDev/util.layerctl/internal/commitauthors"
-	"github.com/NonLogicalDev/util.layerctl/internal/definition"
+	"github.com/bracesdev/layerctl/internal/commitauthors"
+	"github.com/bracesdev/layerctl/internal/definition"
 )
 
 func TestNoCoAuthorsPreservesExactBytes(t *testing.T) {

@@ -11,7 +11,7 @@ import (
 
 	"github.com/alecthomas/kong"
 
-	"github.com/NonLogicalDev/util.layerctl/internal/cli"
+	"github.com/bracesdev/layerctl/internal/cli"
 )
 
 // Set by release and package builds; local builds remain identifiable.

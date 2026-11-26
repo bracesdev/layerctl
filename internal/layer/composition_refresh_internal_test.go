@@ -1,7 +1,7 @@
 package layer
 
 import (
-	"github.com/NonLogicalDev/util.layerctl/internal/definition"
+	"github.com/bracesdev/layerctl/internal/definition"
 	"os"
 	"path/filepath"
 	"slices"

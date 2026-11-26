@@ -16,10 +16,10 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/NonLogicalDev/util.layerctl/internal/commitauthors"
-	"github.com/NonLogicalDev/util.layerctl/internal/definition"
-	"github.com/NonLogicalDev/util.layerctl/internal/gitrepo"
-	"github.com/NonLogicalDev/util.layerctl/internal/projection"
+	"github.com/bracesdev/layerctl/internal/commitauthors"
+	"github.com/bracesdev/layerctl/internal/definition"
+	"github.com/bracesdev/layerctl/internal/gitrepo"
+	"github.com/bracesdev/layerctl/internal/projection"
 )
 
 // RefreshComposition retains a manifest layer's complete operation list and

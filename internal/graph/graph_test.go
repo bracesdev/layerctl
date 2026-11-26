@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/NonLogicalDev/util.layerctl/internal/definition"
-	"github.com/NonLogicalDev/util.layerctl/internal/graph"
+	"github.com/bracesdev/layerctl/internal/definition"
+	"github.com/bracesdev/layerctl/internal/graph"
 )
 
 func TestWriteGraphShowsDependenciesAndDisabledLayers(t *testing.T) {

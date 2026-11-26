@@ -7,7 +7,7 @@ import (
 
 	"github.com/alecthomas/kong"
 
-	"github.com/NonLogicalDev/util.layerctl/internal/projection"
+	"github.com/bracesdev/layerctl/internal/projection"
 )
 
 type projectionCmd struct {

@@ -11,7 +11,7 @@
 
 buildGoModule (finalAttrs: {
   pname = "layerctl";
-  version = "0.2.0";
+  version = "0.3.0";
   src = source;
   vendorHash = "sha256-GeW0Iza5TajDQGqCTJat9fn/eSMZSdc8XHduJxmSdyw=";
   ldflags = [ "-s" "-w" "-X main.version=${finalAttrs.version}" "-X main.commit=${revision}" ];
@@ -31,7 +31,7 @@ buildGoModule (finalAttrs: {
 
   meta = {
     description = "Compose Git repositories and changes as ordered layers";
-    homepage = "https://github.com/NonLogicalDev/util.layerctl";
+    homepage = "https://github.com/bracesdev/layerctl";
     license = lib.licenses.asl20;
     mainProgram = "layerctl";
   };

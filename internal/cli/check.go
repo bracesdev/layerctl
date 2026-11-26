@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/NonLogicalDev/util.layerctl/internal/projection"
+	"github.com/bracesdev/layerctl/internal/projection"
 )
 
 type checkCmd struct{}
