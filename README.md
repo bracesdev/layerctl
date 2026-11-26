@@ -1,10 +1,10 @@
 # layerctl
 
-Layerctl builds a Git workspace from one or more source repositories and a stack of changes you keep in your own project. Each layer declares what to clone, patch, copy, or run. You can rebuild the workspace from those definitions and keep the imported Git history.
+Layerctl helps you maintain declaratively composed Git repositories. It’s designed to keep a patched fork current as its upstream project evolves.
 
-Use it when you maintain a fork or assemble sources from several repositories. For example, pin a firmware release, keep your build setup and device changes in separate layers, and build a fresh workspace when you want to test a new upstream release. Update the source pin and replay the stack to see which changes still apply.
+Pin an upstream revision and keep your changes in named layers. To try a new upstream release, update the pin and replay the stack to see which layers still apply. Each enabled layer produces its own commit, so you can review changes individually, submit them upstream, and drop the layers upstream has incorporated.
 
-Layerctl calls the generated workspace a **projection**. You can inspect it with ordinary Git commands, then capture committed edits back into the layers.
+Layers can import Git sources, apply patches, add files, and run scripts. Layerctl combines them into a Git workspace called a **projection**, retaining the imported Git history. You can inspect a projection with ordinary Git commands and capture committed edits back into your layer definitions.
 
 ## Layer definitions
 
