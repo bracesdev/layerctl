@@ -1,0 +1,39 @@
+[layer]
+enabled = true
+depends-on = []
+
+[vcs]
+commit-msg = """
+Build pigz against a pinned copy of zlib
+
+Use the same zlib headers and static library on each machine.
+"""
+# co-authors = ["Example Contributor <contributor@example.com>"]
+
+[[operation]]
+[operation.git-clone]
+url = "https://github.com/madler/pigz.git"
+ref = "refs/tags/v2.8"
+commit = "fe4894f57739e3039a2ffc2a2a360d35e19bacbe"
+depth = 1
+
+[[operation]]
+[operation.git-clone]
+url = "https://github.com/madler/zlib.git"
+dir = "vendor/zlib"
+ref = "refs/tags/v1.3.1"
+commit = "51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf"
+depth = 1
+
+[[operation]]
+[operation.patch]
+file = "changes.patch"
+
+[[operation]]
+[operation.overlay]
+directory = "overlay"
+
+[[operation]]
+[operation.script]
+file = "scripts/record-zlib-version.sh"
+args = ["vendor/zlib/zlib.h"]

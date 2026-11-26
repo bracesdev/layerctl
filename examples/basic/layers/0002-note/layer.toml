@@ -1,0 +1,11 @@
+[layer]
+depends-on = ["0001-source"]
+
+[vcs]
+commit-msg = """
+Add a local build note
+"""
+
+[[operation]]
+[operation.overlay]
+directory = "overlay"

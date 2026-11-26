@@ -1,0 +1,9 @@
+[vcs]
+commit-msg = """
+Import Layerctl v0.3.0
+"""
+
+[[operation]]
+[operation.git-clone]
+url = "https://github.com/bracesdev/layerctl.git"
+ref = "refs/tags/v0.3.0"
