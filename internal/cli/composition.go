@@ -18,8 +18,8 @@ import (
 	"github.com/NonLogicalDev/util.layerctl/internal/projection"
 )
 
-func runComposition(ctx context.Context, canonical *definition.Repository, git *gitrepo.Repository, args []string, stdout, stderr io.Writer) error {
-	service := &projection.CompositionService{Definition: canonical, Git: git, Log: log.New(stderr, "layerctl: ", 0)}
+func runComposition(ctx context.Context, canonical *definition.Repository, git *gitrepo.Repository, stateDir string, args []string, stdout, stderr io.Writer) error {
+	service := &projection.CompositionService{Definition: canonical, Git: git, StateDir: stateDir, Log: log.New(stderr, "layerctl: ", 0)}
 	switch args[0] {
 	case "projection":
 		if len(args) > 1 && args[1] == "unlock" {

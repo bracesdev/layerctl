@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Discover the nearest layer project on the filesystem, including multiple projects in one Git repository or standalone projects without Git metadata.
+- Select an exact layer directory with `--layers-dir` and isolate each project's projection state, capture, and refresh operations.
+
+### Changed
+
+- Track nixpkgs-unstable and use its default flake systems. Nix builds on macOS target Apple Silicon.
+
 ## [0.1.1] - 2026-11-17
 
 ### Fixed

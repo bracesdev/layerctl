@@ -102,7 +102,7 @@ func (s *Service) RefreshComposition(ctx context.Context, id, projectionName str
 	if err != nil {
 		return err
 	}
-	root := filepath.Join(s.Definition.Root, "layers")
+	root := s.Definition.LayersDirectory()
 	candidateDir, err := os.MkdirTemp(root, ".layerctl-refresh-"+id+"-")
 	if err != nil {
 		return err

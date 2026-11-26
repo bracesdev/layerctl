@@ -3,6 +3,7 @@ package projection
 import (
 	"context"
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -24,6 +25,7 @@ type CompositionService struct {
 	Definition *definition.Repository
 	Git        *gitrepo.Repository
 	Log        *log.Logger
+	StateDir   string // Optional persistent storage for definitions outside Git.
 }
 
 type compositionRecord struct {
@@ -46,6 +48,9 @@ type compositionRecord struct {
 }
 
 func (s *CompositionService) storage(ctx context.Context) (string, error) {
+	if s.StateDir != "" {
+		return s.StateDir, nil
+	}
 	common, err := s.Git.Output(ctx, s.Git.Root, "rev-parse", "--git-common-dir")
 	if err != nil {
 		return "", fmt.Errorf("resolve definition Git directory: %w", err)
@@ -53,7 +58,36 @@ func (s *CompositionService) storage(ctx context.Context) (string, error) {
 	if !filepath.IsAbs(common) {
 		common = filepath.Join(s.Git.Root, common)
 	}
-	return filepath.Join(common, "layerctl", "compositions"), nil
+	layersPath := s.Definition.LayersDirectory()
+	// Preserve the legacy namespace even for in-memory definitions whose
+	// default layers directory has not been written yet.
+	if layersPath == filepath.Join(s.Git.Root, "layers") {
+		return filepath.Join(common, "layerctl", "compositions"), nil
+	}
+	repositoryRoot, err := filepath.EvalSymlinks(s.Git.Root)
+	if err != nil {
+		return "", fmt.Errorf("resolve repository root: %w", err)
+	}
+	if resolved, resolveErr := filepath.EvalSymlinks(layersPath); resolveErr == nil {
+		layersPath = resolved
+	} else if !errors.Is(resolveErr, os.ErrNotExist) {
+		return "", fmt.Errorf("resolve layers directory: %w", resolveErr)
+	}
+	defaultLayers := filepath.Join(repositoryRoot, "layers")
+	if resolved, resolveErr := filepath.EvalSymlinks(defaultLayers); resolveErr == nil {
+		defaultLayers = resolved
+	}
+	if layersPath == defaultLayers {
+		return filepath.Join(common, "layerctl", "compositions"), nil
+	}
+	// Repository-relative identities survive moving a checkout. Each selected
+	// layer directory has independent names, locks, and ownership records.
+	relative, err := filepath.Rel(repositoryRoot, layersPath)
+	if err != nil {
+		return "", fmt.Errorf("resolve layers identity: %w", err)
+	}
+	identity := sha256.Sum256([]byte(filepath.ToSlash(relative)))
+	return filepath.Join(common, "layerctl", "definitions", hex.EncodeToString(identity[:]), "compositions"), nil
 }
 
 // Create constructs a new owned workspace, applying layers in order. It never

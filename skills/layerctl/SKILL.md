@@ -5,7 +5,7 @@ description: Author, compose, inspect, capture, or update Git-backed layerctl la
 
 # layerctl
 
-Use this skill when working with a layerctl definition repository or converting a Git history into layers. Read the project's [README](../../README.md) for the supported schema and current limits. A definition repository is a Git repository containing ordered `layers/NNNN-slug/layer.toml` files; run `layerctl` from that repository or a subdirectory. Build or install the utility from its source directory with `go build ./cmd/layerctl` or `go install ./cmd/layerctl`.
+Use this skill when working with a layerctl definition repository or converting a Git history into layers. Read the project's [README](../../README.md) for the supported schema and current limits. A project is a directory containing ordered `layers/NNNN-slug/layer.toml` files. Run `layerctl` from that directory or a subdirectory; the nearest ancestor containing `layers/` is selected, even across Git boundaries. No enclosing Git repository is required. Use `layerctl --layers-dir PATH ...` to select the exact numbered-layer directory explicitly. Multiple projects in one repository have independent projection names and state. State belongs to the selected definitions, not the caller’s working directory; layerctl never initializes a bookkeeping repository. Build or install the utility from its source directory with `go build ./cmd/layerctl` or `go install ./cmd/layerctl`.
 
 ## Author layers
 
@@ -56,7 +56,7 @@ A script-bearing layer can include supporting files accessible through `LAYERCTL
 
 For a complete example from a new definition through adding, updating, inspecting, and cleaning up layers, read the [authoring and management walkthrough](references/authoring.md).
 
-From the definition repository, choose a new, nonexistent workspace path and create a projection through the predecessor:
+From the project directory, choose a new, nonexistent workspace path and create a projection through the predecessor:
 
 ```sh
 layerctl projection create edit-feature --worktree /path/to/new-workspace --through 0001-base

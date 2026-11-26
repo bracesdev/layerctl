@@ -134,7 +134,7 @@ func (s *Service) isGeneratedUnit(ctx context.Context, commit string, unit defin
 }
 
 func (s *Service) writeLayer(ctx context.Context, id, before, after string, replaceExisting bool) error {
-	layersRoot := filepath.Join(s.Definition.Root, "layers")
+	layersRoot := s.Definition.LayersDirectory()
 	layers := &layercommit.Service{Git: s.Git}
 	captured, err := layers.Capture(ctx, layercommit.CaptureRequest{
 		Before: before,

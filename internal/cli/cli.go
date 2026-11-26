@@ -5,11 +5,15 @@ package cli
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"flag"
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
+	"runtime"
 	"strings"
 
 	"github.com/NonLogicalDev/util.layerctl/internal/definition"
@@ -19,9 +23,15 @@ import (
 	"github.com/NonLogicalDev/util.layerctl/internal/projection"
 )
 
-// Run executes one layerctl invocation from the repository containing the
-// current directory.
+// Run selects a filesystem layer project and executes one invocation.
 func Run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
+	global := flag.NewFlagSet("layerctl", flag.ContinueOnError)
+	global.SetOutput(stderr)
+	layersDir := global.String("layers-dir", "", "directory containing numbered layer definitions (default: nearest ancestor layers directory)")
+	if err := global.Parse(args); err != nil {
+		return err
+	}
+	args = global.Args()
 	if len(args) == 0 {
 		return errors.New("usage: layerctl projection <create|list|path|continue|unlock|delete> ...")
 	}
@@ -29,13 +39,22 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	if err != nil {
 		return fmt.Errorf("get working directory: %w", err)
 	}
-	git, err := gitrepo.Discover(ctx, workingDirectory)
-	if err != nil {
-		return fmt.Errorf("discover Git repository: %w", err)
+	directory := *layersDir
+	if directory == "" {
+		directory, err = discoverLayers(workingDirectory)
+		if err != nil {
+			return err
+		}
 	}
-	canonical, err := definition.Load(git.Root)
+	canonical, err := definition.LoadLayers(directory)
 	if err != nil {
 		return fmt.Errorf("load canonical definition: %w", err)
+	}
+	// Select ownership from the definitions, never from an unrelated caller's
+	// working directory. Absolute overrides behave identically from any cwd.
+	git, err := optionalGit(ctx, canonical.LayersDirectory())
+	if err != nil {
+		return err
 	}
 	if args[0] == "graph" {
 		flags := flag.NewFlagSet("graph", flag.ContinueOnError)
@@ -49,7 +68,88 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		}
 		return graph.Write(stdout, canonical.Layers, *format)
 	}
-	return runComposition(ctx, canonical, git, args, stdout, stderr)
+	stateDir := ""
+	if git == nil {
+		stateDir, err = standaloneState(canonical.LayersDirectory())
+		if err != nil {
+			return err
+		}
+		git = &gitrepo.Repository{Root: canonical.Root}
+	}
+	return runComposition(ctx, canonical, git, stateDir, args, stdout, stderr)
+}
+
+// discoverLayers selects the nearest project, independently of Git boundaries.
+// An existing but invalid layers entry is returned so loading reports its error
+// instead of silently selecting a different project farther up the tree.
+func discoverLayers(directory string) (string, error) {
+	directory, err := filepath.EvalSymlinks(directory)
+	if err != nil {
+		return "", err
+	}
+
+	for {
+		candidate := filepath.Join(directory, "layers")
+		if _, err := os.Stat(candidate); err == nil {
+			return candidate, nil
+		} else if !errors.Is(err, os.ErrNotExist) {
+			return "", fmt.Errorf("inspect layers directory %q: %w", candidate, err)
+		}
+		parent := filepath.Dir(directory)
+		if parent == directory {
+			return "", fmt.Errorf("no layers directory found from working directory")
+		}
+		directory = parent
+	}
+}
+
+// optionalGit distinguishes absence of Git metadata from a broken or
+// inaccessible repository, so failures cannot silently switch state stores.
+func optionalGit(ctx context.Context, directory string) (*gitrepo.Repository, error) {
+	directory, err := filepath.EvalSymlinks(directory)
+	if err != nil {
+		return nil, err
+	}
+	for {
+		if _, err := os.Lstat(filepath.Join(directory, ".git")); err == nil {
+			repository, err := gitrepo.Discover(ctx, directory)
+			if err != nil {
+				return nil, fmt.Errorf("discover Git repository: %w", err)
+			}
+			return repository, nil
+		} else if !errors.Is(err, os.ErrNotExist) {
+			return nil, err
+		}
+		parent := filepath.Dir(directory)
+		if parent == directory {
+			return nil, nil
+		}
+		directory = parent
+	}
+}
+
+// standaloneState is persistent application state, not a disposable cache.
+// Merely resolving it does not create directories or initialize a Git repo.
+func standaloneState(layers string) (string, error) {
+	root := os.Getenv("XDG_STATE_HOME")
+	if root == "" || !filepath.IsAbs(root) {
+		var err error
+		if runtime.GOOS == "linux" {
+			root, err = os.UserHomeDir()
+			root = filepath.Join(root, ".local", "state")
+		} else {
+			root, err = os.UserConfigDir()
+		}
+		if err != nil {
+			return "", fmt.Errorf("resolve application state: %w", err)
+		}
+	}
+	canonical, err := filepath.EvalSymlinks(layers)
+	if err != nil {
+		return "", err
+	}
+	identity := sha256.Sum256([]byte(canonical))
+	return filepath.Join(root, "layerctl", "definitions", hex.EncodeToString(identity[:]), "compositions"), nil
 }
 
 func runLayer(ctx context.Context, service *layer.Service, args []string, stderr io.Writer) error {

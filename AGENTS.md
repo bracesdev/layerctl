@@ -10,7 +10,7 @@ Go 1.26 and Git are required. Run `go test ./...` and `go build -o /dev/null ./c
 
 ## Packaging and releases
 
-`nix/package.nix` holds the reusable `buildGoModule` definition; `flake.nix` exposes it for Linux and macOS on x86-64 and ARM64. Keep the vendored Go dependency hash current. Follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) in `CHANGELOG.md`: record notable changes under `Unreleased`, then prepare a dated semantic-version section before tagging. The release workflow reads that section and runs GoReleaser on a `v`-prefixed version tag. Release builds embed the version and full commit in `layerctl --version`. Do not create or push a release tag without a request.
+`nix/package.nix` holds the reusable `buildGoModule` definition; `flake.nix` exposes it for the systems listed by the locked nixpkgs input. Keep the vendored Go dependency hash current. Follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) in `CHANGELOG.md`: record notable changes under `Unreleased`, then prepare a dated semantic-version section before tagging. The release workflow reads that section and runs GoReleaser on a `v`-prefixed version tag. Release builds embed the version and full commit in `layerctl --version`. Do not create or push a release tag without a request.
 
 ## Changes and review
 

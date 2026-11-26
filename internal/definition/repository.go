@@ -17,8 +17,9 @@ var layerIDPattern = regexp.MustCompile(`^[0-9]{4}-[a-z0-9]+(-[a-z0-9]+)*$`)
 // Repository is one complete layer definition.
 // Layers are ordered lexically by their numbered directory names.
 type Repository struct {
-	Root   string
-	Layers []Unit
+	Root      string
+	LayersDir string
+	Layers    []Unit
 }
 
 // Operation describes one validated manifest operation, in declared order.
@@ -50,13 +51,30 @@ type Unit struct {
 	Operations []Operation
 }
 
+// LayersDirectory returns the selected directory, including for callers that
+// construct a Repository directly using the original Root field.
+func (r *Repository) LayersDirectory() string {
+	if r.LayersDir != "" {
+		return r.LayersDir
+	}
+	return filepath.Join(r.Root, "layers")
+}
+
 // Load reads the canonical repository rooted at root and rejects malformed or
 // ambiguous layer definitions before a projection mutates Git state.
 func Load(root string) (*Repository, error) {
-	absRoot, err := filepath.Abs(root)
+	return LoadLayers(filepath.Join(root, "layers"))
+}
+
+// LoadLayers reads the exact directory containing numbered layer definitions.
+// Root remains its parent for script LAYERCTL_DEFINITION_DIR compatibility.
+func LoadLayers(directory string) (*Repository, error) {
+	absLayers, err := filepath.Abs(directory)
 	if err != nil {
-		return nil, fmt.Errorf("resolve repository root %q: %w", root, err)
+		return nil, fmt.Errorf("resolve layers directory %q: %w", directory, err)
 	}
+
+	absRoot := filepath.Dir(absLayers)
 
 	// Do not silently reinterpret an old definition as a composition.
 	if _, err := os.Lstat(filepath.Join(absRoot, "upstream.json")); err == nil {
@@ -65,7 +83,7 @@ func Load(root string) (*Repository, error) {
 		return nil, fmt.Errorf("inspect upstream.json: %w", err)
 	}
 
-	layers, err := loadLayers(filepath.Join(absRoot, "layers"))
+	layers, err := loadLayers(absLayers)
 	if err != nil {
 		return nil, err
 	}
@@ -95,8 +113,9 @@ func Load(root string) (*Repository, error) {
 	}
 
 	return &Repository{
-		Root:   absRoot,
-		Layers: layers,
+		Root:      absRoot,
+		LayersDir: absLayers,
+		Layers:    layers,
 	}, nil
 }
 

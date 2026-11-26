@@ -21,7 +21,7 @@ go test ./...
 go install ./cmd/layerctl
 ```
 
-Run the installed `layerctl` from the root or a subdirectory of the repository containing the layer definitions. `go install` places it in `GOBIN`, or `$(go env GOPATH)/bin` when `GOBIN` is unset.
+Run the installed `layerctl` from a project directory containing `layers/`, or any subdirectory. The project does not need to be a Git repository. `go install` places it in `GOBIN`, or `$(go env GOPATH)/bin` when `GOBIN` is unset.
 
 ## Nix
 
@@ -31,7 +31,7 @@ With Nix flakes enabled, run the published release without cloning this reposito
 nix run github:NonLogicalDev/util.layerctl/v0.1.1 -- --version
 ```
 
-Run layerctl commands from the Git repository containing your layer definitions. For example:
+Run layerctl commands from the project directory containing your layer definitions. For example:
 
 ```sh
 nix run github:NonLogicalDev/util.layerctl/v0.1.1 -- graph --format mermaid
@@ -39,15 +39,32 @@ nix run github:NonLogicalDev/util.layerctl/v0.1.1 -- graph --format mermaid
 
 The `v0.1.1` ref pins the release; omit it to run the default branch. From a layerctl checkout, use `nix run . -- --version` or `nix build` to build the package locally.
 
-The flake exposes `packages.<system>.layerctl` and a default package for Linux and macOS on x86-64 and ARM64. It pins nixpkgs 26.05 because newer nixpkgs has dropped x86-64 macOS support. The package expression in `nix/package.nix` uses `buildGoModule` and accepts a `source` override, so it can be adapted for nixpkgs with a fixed upstream release and source hash.
+- The flake uses the systems exposed by `nixpkgs-unstable`, including Apple Silicon and x86-64 Linux.
+- Each system has a `packages.<system>.layerctl` output and a default package.
+- [nix/package.nix](nix/package.nix) uses `buildGoModule` and accepts a `source` override for use in nixpkgs.
 
 ## Releases
 
 `layerctl --version` prints the version and source commit embedded in the executable. Local Go builds report `0.0.0-dev` and the Git revision recorded by Go when available, with `-dirty` for uncommitted changes. Versioned `go install` builds report their module version; their commit may be `unknown`. Linker flags can override both values. Prepare a dated section for the version in [CHANGELOG.md](CHANGELOG.md) before tagging. Pushing a semantic version tag such as `v1.2.3` runs the release workflow, which uses that section as its release notes, tests the project, and publishes GoReleaser archives and checksums for Linux and macOS on x86-64 and ARM64. No tag or release is created by an ordinary push to `main`.
 
+## Project discovery and state
+
+A project is a directory containing `layers/`. By default, layerctl searches upward from the current directory for the nearest project, independently of Git boundaries. Several projects can live under one Git repository, each with independent projection names, locks, and state.
+
+Select a specific directory containing numbered layers with the global option before the command:
+
+```sh
+layerctl --layers-dir vendor/numtide-blueprint/layers check
+layerctl --layers-dir vendor/pyinfra-dev-pyinfra/layers projection create source --worktree vendor/pyinfra-dev-pyinfra/work
+```
+
+Relative paths resolve from the current working directory. Explicit selection does not depend on which repository the caller happens to be in. Capture and refresh write back to that selected directory. Scripts receive its parent as `LAYERCTL_DEFINITION_DIR`.
+
+If the selected layers belong to a Git working tree, state lives in its Git common directory. The original root `layers/` keeps its existing `layerctl/compositions` state; other layer directories use separate namespaces under `layerctl/definitions`. Projects outside Git use persistent user application state: `$XDG_STATE_HOME/layerctl` when absolute, `~/.local/state/layerctl` on Linux otherwise, or the platform user configuration directory plus `layerctl` on macOS and Windows. The canonical layers path identifies each standalone project. Graph inspection does not create state. Only generated source checkouts are initialized as Git repositories; layerctl does not create a bookkeeping repository in the project.
+
 ## Composition
 
-A definition repository contains ordered `layers/NNNN-slug/layer.toml` files. Each layer runs its operations in order and creates one commit in the composed workspace. `git-clone` imports a source tree and makes its selected source commit a parent of that layer's commit; the preceding workspace commit is the first parent when present. Source Git metadata is not copied into the workspace tree.
+A project contains ordered `layers/NNNN-slug/layer.toml` files. Each layer runs its operations in order and creates one commit in the composed workspace. `git-clone` imports a source tree and makes its selected source commit a parent of that layer's commit; the preceding workspace commit is the first parent when present. Source Git metadata is not copied into the workspace tree.
 
 ```toml
 [layer]
