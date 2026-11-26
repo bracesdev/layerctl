@@ -11,9 +11,9 @@
 
 buildGoModule (finalAttrs: {
   pname = "layerctl";
-  version = "0.1.1";
+  version = "0.2.0";
   src = source;
-  vendorHash = "sha256-CVycV7wxo7nOHm7qjZKfJrIkNcIApUNzN1mSIIwQN0g=";
+  vendorHash = "sha256-GeW0Iza5TajDQGqCTJat9fn/eSMZSdc8XHduJxmSdyw=";
   ldflags = [ "-s" "-w" "-X main.version=${finalAttrs.version}" "-X main.commit=${revision}" ];
   subPackages = [ "cmd/layerctl" ];
   nativeBuildInputs = [ makeWrapper ];

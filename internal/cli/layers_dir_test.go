@@ -2,11 +2,14 @@ package cli
 
 import (
 	"bytes"
+	"log"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/alecthomas/kong"
 )
 
 func TestLayersDirectoryIsolationAndCapture(t *testing.T) {
@@ -43,14 +46,14 @@ func TestLayersDirectoryIsolationAndCapture(t *testing.T) {
 	run := func(args ...string) string {
 		t.Helper()
 		var out, errout bytes.Buffer
-		if err := Run(t.Context(), args, &out, &errout); err != nil {
+		if err := Run(t.Context(), args, log.New(&errout, "", 0), os.Getwd, func() string { return "test" }, kong.Writers(&out, &errout)); err != nil {
 			t.Fatalf("Run(%v): %v\n%s", args, err, errout.String())
 		}
 		return strings.TrimSpace(out.String())
 	}
 	// Invalid explicit input must not create state or fall back to root/layers.
 	var out, errout bytes.Buffer
-	if err := Run(t.Context(), []string{"--layers-dir", "missing", "projection", "create", "source"}, &out, &errout); err == nil {
+	if err := Run(t.Context(), []string{"--layers-dir", "missing", "projection", "create", "source"}, log.New(&errout, "", 0), os.Getwd, func() string { return "test" }, kong.Writers(&out, &errout)); err == nil {
 		t.Fatal("missing layers directory accepted")
 	}
 	if _, err := os.Stat(filepath.Join(root, ".git", "layerctl")); !os.IsNotExist(err) {

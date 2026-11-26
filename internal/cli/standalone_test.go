@@ -2,11 +2,14 @@ package cli
 
 import (
 	"bytes"
+	"log"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/alecthomas/kong"
 )
 
 func TestStandaloneProjectsAndCallerIndependentState(t *testing.T) {
@@ -51,7 +54,7 @@ func TestStandaloneProjectsAndCallerIndependentState(t *testing.T) {
 	run := func(args ...string) string {
 		t.Helper()
 		var out, errout bytes.Buffer
-		if err := Run(t.Context(), args, &out, &errout); err != nil {
+		if err := Run(t.Context(), args, log.New(&errout, "", 0), os.Getwd, func() string { return "test" }, kong.Writers(&out, &errout)); err != nil {
 			t.Fatalf("Run %v: %v %s", args, err, errout.String())
 		}
 		return strings.TrimSpace(out.String())

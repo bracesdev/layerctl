@@ -7,7 +7,7 @@
 Download a prebuilt archive and checksums from [GitHub Releases](https://github.com/NonLogicalDev/util.layerctl/releases), or install the tagged version with Go 1.26 or newer:
 
 ```sh
-go install github.com/NonLogicalDev/util.layerctl/cmd/layerctl@v0.1.1
+go install github.com/NonLogicalDev/util.layerctl/cmd/layerctl@v0.2.0
 ```
 
 Git is required at runtime.
@@ -28,16 +28,19 @@ Run the installed `layerctl` from a project directory containing `layers/`, or a
 With Nix flakes enabled, run the published release without cloning this repository:
 
 ```sh
-nix run github:NonLogicalDev/util.layerctl/v0.1.1 -- --version
+nix run github:NonLogicalDev/util.layerctl/v0.2.0 -- --version
 ```
 
 Run layerctl commands from the project directory containing your layer definitions. For example:
 
 ```sh
-nix run github:NonLogicalDev/util.layerctl/v0.1.1 -- graph --format mermaid
+nix run github:NonLogicalDev/util.layerctl/v0.2.0 -- graph --format mermaid
 ```
 
-The `v0.1.1` ref pins the release; omit it to run the default branch. From a layerctl checkout, use `nix run . -- --version` or `nix build` to build the package locally.
+The `v0.2.0` ref pins the release.
+Omit it to run the default branch.
+From a layerctl checkout, use `nix run . -- --version` or `nix build`
+to build the package locally.
 
 - The flake uses the systems exposed by `nixpkgs-unstable`, including Apple Silicon and x86-64 Linux.
 - Each system has a `packages.<system>.layerctl` output and a default package.
@@ -116,7 +119,13 @@ git write-tree
 
 Hooks are trusted programs and may change resources outside the repository. `check` and refresh verification replay them. When a hook returns a commit, make its creation deterministic: refresh checks that imported parent IDs match, so changing commit metadata between runs can make verification fail.
 
-When both `ref` and `commit` are set, the commit must be reachable from the ref. A shallow depth can prevent this verification. Pin `commit` for reproducible results; otherwise the selected ref or default HEAD can move. Git shallow boundaries apply to the entire workspace object database, so overlapping source histories are rejected when either import is shallow. Clone imports refuse to overwrite existing files or index entries, and sources containing Git submodules are not supported. Paths must be workspace-relative and may not traverse symlinks or Git metadata.
+When both `ref` and `commit` are set, the commit must be reachable from the ref. A shallow depth can prevent this verification. Pin `commit` for reproducible results; otherwise the selected ref or default HEAD can move. Git shallow boundaries apply to the entire workspace object database, so overlapping source histories are rejected when either import is shallow. Clone imports refuse conflicting files or index entries. Paths must be workspace-relative and may not traverse symlinks or Git metadata.
+
+A clone preserves each submodule's pinned commit and leaves its directory empty.
+Layerctl copies `.gitmodules` verbatim to the clone destination.
+For nested imports or relative submodule URLs, initializing the submodules with
+Git may require manual configuration in the projection.
+Editing submodules through layerctl is unsupported.
 
 ```sh
 layerctl graph                    # Graphviz DOT on stdout
