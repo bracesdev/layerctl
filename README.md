@@ -145,6 +145,10 @@ nix run github:bracesdev/layerctl/v0.3.0 -- graph --format mermaid
 - The flake uses the systems exposed by `nixpkgs-unstable`, including Apple Silicon and x86-64 Linux. It exports a named `packages.<system>.layerctl` package and a default package.
 - Reuse the [Nix package recipe](nix/package.nix) with `pkgs.callPackage`. It uses `buildGoModule` and accepts a `source` override.
 
+### Nix without flakes
+
+With `nixpkgs` in `NIX_PATH`, run `nix-build` from the checkout. The resulting binary is `./result/bin/layerctl`.
+
 ## Work with projections
 
 | Command | Use it to |
